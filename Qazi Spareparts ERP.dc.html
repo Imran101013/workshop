@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#f4f2ee;overflow-x:hidden;overflow-y:auto;}
+  *{box-sizing:border-box;}
+  a{color:#b8701a;text-decoration:none;}
+  a:hover{color:#8d5410;text-decoration:underline;}
+  input,button,select,textarea{font-family:inherit;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#d6d1c6;border-radius:6px;border:3px solid #f4f2ee;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;font-family:Archivo,system-ui,sans-serif;color:#14161a;background:#f4f2ee;font-size:14px">
+
+  <div style="width:236px;flex:none;background:#16181d;display:flex;flex-direction:column;height:100vh;position:sticky;top:0">
+    <div style="padding:18px 18px 16px;display:flex;gap:11px;align-items:center;border-bottom:1px solid #24262c">
+      <div style="width:34px;height:34px;flex:none;border-radius:8px;background:#e08a1e;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#16181d;letter-spacing:-.02em">QS</div>
+      <div style="min-width:0">
+        <div style="color:#f2efe9;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ shopName }}</div>
+        <div style="color:#7d7a72;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;margin-top:3px">Main Branch</div>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;padding:14px 10px 10px">
+      <sc-for list="{{ navGroups }}" as="group" hint-placeholder-count="3">
+        <div style="margin-bottom:16px">
+          <div style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#615e58;font-weight:600;padding:0 10px 7px">{{ group.label }}</div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <sc-for list="{{ group.items }}" as="item" hint-placeholder-count="3">
+              <div onClick="{{ item.onClick }}" style="display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13.5px;user-select:none;background:{{ item.bg }};color:{{ item.color }};font-weight:{{ item.weight }}" style-hover="background:#23262d;color:#e8e4dc">
+                <div style="width:3px;height:15px;border-radius:2px;flex:none;background:{{ item.bar }}"></div>
+                <div style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ item.label }}</div>
+                <sc-if value="{{ item.badge }}">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:20px;background:{{ item.badgeBg }};color:{{ item.badgeColor }}">{{ item.badge }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="border-top:1px solid #24262c;padding:12px 14px;display:flex;align-items:center;gap:10px">
+      <div style="width:28px;height:28px;border-radius:50%;background:#2f333b;color:#c9c4ba;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;flex:none">QA</div>
+      <div style="flex:1;min-width:0">
+        <div style="color:#d6d2c9;font-size:12.5px;font-weight:500;line-height:1.2">Qazi Abdullah</div>
+        <div style="color:#6d6a63;font-size:10.5px;margin-top:2px">Owner · Full access</div>
+      </div>
+      <div style="width:7px;height:7px;border-radius:50%;background:#3f9c6d;animation:pulseDot 2.4s ease-in-out infinite"></div>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+
+    <div style="flex:none;height:62px;background:#fffdf9;border-bottom:1px solid #e6e2d9;display:flex;align-items:center;gap:18px;padding:0 22px;position:sticky;top:0;z-index:20">
+      <div style="min-width:0">
+        <div style="font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.15">{{ pageTitle }}</div>
+        <div style="font-size:11.5px;color:#807c73;margin-top:2px">{{ pageSubtitle }}</div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:8px;background:#f4f2ec;border:1px solid #e6e2d9;border-radius:8px;padding:7px 11px;flex:0 1 250px;min-width:120px">
+        <div style="width:12px;height:12px;border:1.6px solid #9c978c;border-radius:50%;flex:none"></div>
+        <input placeholder="Search parts, jobs, invoices…" style="border:0;background:transparent;outline:none;font-size:12.5px;width:100%;color:#14161a">
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:8px;background:#eef6f1;border:1px solid #cfe4d8">
+        <div style="width:6px;height:6px;border-radius:50%;background:#2f7d5d;animation:pulseDot 2s ease-in-out infinite"></div>
+        <div style="font-size:11.5px;color:#26694c;font-weight:500">Scanner ready</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ today }}</div>
+        <div style="font-size:10.5px;color:#807c73;margin-top:1px">Shift open · 09:12</div>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow-x:hidden;padding:22px;min-width:0">
+
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div data-screen-label="Dashboard" style="display:flex;flex-direction:column;gap:18px;max-width:1500px">
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:16px 17px">
+                <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600">{{ k.label }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:25px;font-weight:600;letter-spacing:-.02em;margin-top:9px;font-variant-numeric:tabular-nums">{{ k.value }}</div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:9px">
+                  <div style="font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:{{ k.deltaBg }};color:{{ k.deltaColor }}">{{ k.delta }}</div>
+                  <div style="font-size:11.5px;color:#8a867c">{{ k.note }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start">
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:15px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:12px">
+                <div style="font-weight:600;font-size:14.5px">Workshop today</div>
+                <div style="flex:1"></div>
+                <div onClick="{{ goJobs }}" style="font-size:12px;color:#b8701a;font-weight:500;cursor:pointer" style-hover="color:#8d5410">Open job cards →</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#ece8df">
+                <sc-for list="{{ pipeline }}" as="p" hint-placeholder-count="7">
+                  <div style="background:#fff;padding:14px 10px;text-align:center">
+                    <div style="width:100%;height:3px;border-radius:2px;background:{{ p.color }};margin-bottom:11px"></div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600">{{ p.count }}</div>
+                    <div style="font-size:10.5px;color:#807c73;margin-top:5px;line-height:1.3">{{ p.label }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="padding:15px 18px;border-top:1px solid #ece8df">
+                <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600;margin-bottom:11px">Technician productivity — this week</div>
+                <div style="display:flex;flex-direction:column;gap:11px">
+                  <sc-for list="{{ techs }}" as="t" hint-placeholder-count="3">
+                    <div style="display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) minmax(0,108px);gap:12px;align-items:center">
+                      <div style="font-size:12.5px;font-weight:500">{{ t.name }}</div>
+                      <div style="height:8px;background:#f1eee7;border-radius:5px;overflow:hidden">
+                        <div style="height:100%;border-radius:5px;background:{{ t.color }};width:{{ t.pct }}"></div>
+                      </div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6f6b62;text-align:right">{{ t.stat }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+                <div style="padding:15px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px">
+                  <div style="font-weight:600;font-size:14.5px">Re-order alerts</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:#fbeae7;color:#b93a2f">{{ lowCount }}</div>
+                  <div style="flex:1"></div>
+                  <div onClick="{{ goStock }}" style="font-size:12px;color:#b8701a;font-weight:500;cursor:pointer" style-hover="color:#8d5410">All stock →</div>
+                </div>
+                <div style="display:flex;flex-direction:column">
+                  <sc-for list="{{ lowStock }}" as="i" hint-placeholder-count="5">
+                    <div onClick="{{ i.onClick }}" style="display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 18px;border-bottom:1px solid #f2efe8;cursor:pointer;align-items:center" style-hover="background:#fbfaf7">
+                      <div style="min-width:0">
+                        <div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ i.name }}</div>
+                        <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#8a867c;margin-top:2px">{{ i.sku }} · {{ i.brand }}</div>
+                      </div>
+                      <div style="text-align:right">
+                        <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#b93a2f">{{ i.qty }}</div>
+                        <div style="font-size:10px;color:#8a867c;margin-top:2px">min {{ i.reorder }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:16px 18px">
+                <div style="font-weight:600;font-size:14.5px;margin-bottom:13px">Money position</div>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <sc-for list="{{ moneyRows }}" as="m" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:baseline;gap:10px">
+                      <div style="font-size:12.5px;color:#4d4a44">{{ m.label }}</div>
+                      <div style="flex:1;border-bottom:1px dotted #ddd8cd;transform:translateY(-3px)"></div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:{{ m.color }}">{{ m.value }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+            <div style="padding:15px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:12px">
+              <div style="font-weight:600;font-size:14.5px">Recent transactions</div>
+              <div style="flex:1"></div>
+              <div style="font-size:11.5px;color:#8a867c">Counter + workshop, last 8</div>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(96px,1.1fr) minmax(150px,2.2fr) minmax(112px,1.3fr) minmax(88px,1.1fr) minmax(84px,1.1fr) minmax(92px,1.1fr);gap:12px;padding:9px 18px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+              <div>Document</div><div>Party</div><div>Type</div><div style="text-align:right">Amount</div><div style="text-align:right">Margin</div><div style="text-align:right">Status</div>
+            </div>
+            <sc-for list="{{ recentTx }}" as="t" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:minmax(96px,1.1fr) minmax(150px,2.2fr) minmax(112px,1.3fr) minmax(88px,1.1fr) minmax(84px,1.1fr) minmax(92px,1.1fr);gap:12px;padding:11px 18px;border-bottom:1px solid #f2efe8;align-items:center" style-hover="background:#fbfaf7">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500">{{ t.doc }}</div>
+                <div style="font-size:12.5px">{{ t.party }}</div>
+                <div style="font-size:11.5px;color:#6f6b62">{{ t.type }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right;font-weight:500">{{ t.amount }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right;color:#1f7a5a">{{ t.margin }}</div>
+                <div style="text-align:right"><span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;background:{{ t.statusBg }};color:{{ t.statusColor }}">{{ t.status }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isJobs }}">
+        <div data-screen-label="Job Cards" style="display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start;max-width:1500px">
+
+          <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+            <div style="padding:13px 15px;border-bottom:1px solid #ece8df;display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ jobFilters }}" as="f" hint-placeholder-count="4">
+                <div onClick="{{ f.onClick }}" style="font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:20px;cursor:pointer;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.color }}">{{ f.label }}</div>
+              </sc-for>
+            </div>
+            <div style="">
+              <sc-for list="{{ jobList }}" as="j" hint-placeholder-count="6">
+                <div onClick="{{ j.onClick }}" style="padding:13px 15px;border-bottom:1px solid #f2efe8;cursor:pointer;border-left:3px solid {{ j.selBar }};background:{{ j.selBg }}" style-hover="background:#fbfaf7">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:#4d4a44">{{ j.id }}</div>
+                    <div style="flex:1"></div>
+                    <div style="font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:{{ j.statusBg }};color:{{ j.statusColor }}">{{ j.status }}</div>
+                  </div>
+                  <div style="font-size:13.5px;font-weight:600;margin-top:6px">{{ j.customer }}</div>
+                  <div style="font-size:11.5px;color:#807c73;margin-top:3px">{{ j.vehicle }}</div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;padding:2px 6px;border-radius:4px;background:#f1eee7;color:#5c584f">{{ j.plate }}</div>
+                    <div style="font-size:11px;color:#8a867c">{{ j.tech }}</div>
+                    <div style="flex:1"></div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600">{{ j.total }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0;overflow-x:auto">
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:18px">
+              <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+                <div style="flex:1 1 220px;min-width:0">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <div style="font-size:19px;font-weight:600;letter-spacing:-.01em">{{ job.customer }}</div>
+                    <div style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;background:{{ job.statusBg }};color:{{ job.statusColor }}">{{ job.status }}</div>
+                  </div>
+                  <div style="font-size:12.5px;color:#6f6b62;margin-top:5px">{{ job.phone }} · Customer since {{ job.since }} · {{ job.vehicleCount }} vehicles on file</div>
+                </div>
+                <div style="display:flex;gap:8px;flex:0 0 auto">
+                  <div style="font-size:12.5px;font-weight:500;padding:8px 14px;border-radius:7px;border:1px solid #ddd8cd;cursor:pointer;background:#fff" style-hover="background:#f7f5f0">Print job card</div>
+                  <div onClick="{{ advanceJob }}" style="font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:7px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">{{ job.nextAction }}</div>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #f2efe8">
+                <sc-for list="{{ job.steps }}" as="s" hint-placeholder-count="7">
+                  <div style="flex:1 1 88px;display:flex;align-items:center;gap:0">
+                    <div style="flex:1;min-width:0">
+                      <div style="height:4px;border-radius:3px;background:{{ s.color }}"></div>
+                      <div style="font-size:10.5px;margin-top:7px;color:{{ s.text }};font-weight:{{ s.weight }};line-height:1.25">{{ s.label }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:minmax(300px,1fr) minmax(220px,280px);gap:16px;align-items:start">
+              <div style="display:flex;flex-direction:column;gap:16px">
+
+                <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+                  <div style="padding:13px 17px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px">
+                    <div style="font-weight:600;font-size:14px">Parts issued</div>
+                    <div style="flex:1"></div>
+                    <div style="font-size:11.5px;color:#8a867c">Deducted from stock on issue</div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:minmax(84px,1fr) minmax(130px,2.4fr) minmax(46px,.6fr) minmax(74px,.95fr) minmax(86px,1.05fr);gap:12px;padding:9px 17px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+                    <div>SKU</div><div>Part</div><div style="text-align:right">Qty</div><div style="text-align:right">Rate</div><div style="text-align:right">Amount</div>
+                  </div>
+                  <sc-for list="{{ job.parts }}" as="p" hint-placeholder-count="4">
+                    <div style="display:grid;grid-template-columns:minmax(84px,1fr) minmax(130px,2.4fr) minmax(46px,.6fr) minmax(74px,.95fr) minmax(86px,1.05fr);gap:12px;padding:10px 17px;border-bottom:1px solid #f2efe8;align-items:center">
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6f6b62">{{ p.sku }}</div>
+                      <div style="font-size:12.5px">{{ p.name }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right">{{ p.qty }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right;color:#6f6b62">{{ p.rate }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right;font-weight:500">{{ p.amount }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+
+                <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+                  <div style="padding:13px 17px;border-bottom:1px solid #ece8df;font-weight:600;font-size:14px">Labour</div>
+                  <sc-for list="{{ job.labour }}" as="l" hint-placeholder-count="3">
+                    <div style="display:grid;grid-template-columns:minmax(120px,1fr) 110px 100px;gap:12px;padding:10px 17px;border-bottom:1px solid #f2efe8;align-items:center">
+                      <div style="font-size:12.5px">{{ l.name }}</div>
+                      <div style="font-size:11.5px;color:#8a867c;text-align:right">{{ l.tech }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:right;font-weight:500">{{ l.amount }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:16px">
+                <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:17px">
+                  <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600;margin-bottom:12px">Vehicle</div>
+                  <div style="font-size:14.5px;font-weight:600">{{ job.vehicle }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;margin-top:6px;display:inline-block;padding:3px 9px;border-radius:5px;background:#16181d;color:#f2efe9;letter-spacing:.06em">{{ job.plate }}</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+                    <sc-for list="{{ job.vehicleMeta }}" as="v" hint-placeholder-count="3">
+                      <div style="display:flex;justify-content:space-between;font-size:12px">
+                        <div style="color:#8a867c">{{ v.label }}</div>
+                        <div style="font-family:'IBM Plex Mono',monospace;font-weight:500">{{ v.value }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:17px">
+                  <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600;margin-bottom:12px">Job total</div>
+                  <div style="display:flex;flex-direction:column;gap:9px">
+                    <sc-for list="{{ job.totals }}" as="t" hint-placeholder-count="4">
+                      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px">
+                        <div style="color:#5c584f">{{ t.label }}</div>
+                        <div style="font-family:'IBM Plex Mono',monospace;font-weight:500">{{ t.value }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="border-top:1px solid #ece8df;margin-top:13px;padding-top:13px;display:flex;justify-content:space-between;align-items:baseline">
+                    <div style="font-size:13px;font-weight:600">Payable</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;letter-spacing:-.02em">{{ job.grand }}</div>
+                  </div>
+                  <sc-if value="{{ showMargin }}" hint-placeholder-val="{{ true }}">
+                    <div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#f1f7f3;display:flex;justify-content:space-between;align-items:center">
+                      <div style="font-size:11.5px;color:#26694c;font-weight:500">Gross margin</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#1f7a5a">{{ job.margin }}</div>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPos }}">
+        <div data-screen-label="Counter Sales" style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;max-width:1500px">
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <div style="background:#16181d;border-radius:11px;padding:16px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+              <div style="flex:none;width:40px;height:40px;border-radius:9px;background:#23262d;display:flex;align-items:center;justify-content:center;gap:2px">
+                <div style="width:2px;height:16px;background:#e08a1e"></div>
+                <div style="width:1px;height:16px;background:#e08a1e"></div>
+                <div style="width:3px;height:16px;background:#e08a1e"></div>
+                <div style="width:1px;height:16px;background:#e08a1e"></div>
+              </div>
+              <div style="flex:1 1 180px;min-width:0">
+                <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#7d7a72;font-weight:600">Barcode input</div>
+                <div style="color:#f2efe9;font-size:14px;margin-top:4px">{{ scanHint }}</div>
+              </div>
+              <div onClick="{{ scan }}" style="font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px;background:#e08a1e;color:#16181d;cursor:pointer" style-hover="background:#f0a03a">Simulate scan</div>
+            </div>
+
+            <sc-if value="{{ hasPending }}">
+              <div style="background:#fffaf0;border:1px solid #f0d9a8;border-radius:11px;padding:16px 18px">
+                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                  <div style="flex:1 1 220px;min-width:0">
+                    <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#a1741f;font-weight:600">Confirm line</div>
+                    <div style="font-size:15px;font-weight:600;margin-top:5px">{{ pending.name }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#807c73;margin-top:3px">{{ pending.sku }} · {{ pending.brand }} · {{ pending.stockNote }}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600;margin-bottom:6px">Qty</div>
+                    <div style="display:flex;align-items:center;border:1px solid #ddd8cd;border-radius:8px;overflow:hidden;background:#fff">
+                      <div onClick="{{ pendingMinus }}" style="width:34px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#6f6b62" style-hover="background:#f4f2ec">−</div>
+                      <div style="width:44px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600">{{ pendingQty }}</div>
+                      <div onClick="{{ pendingPlus }}" style="width:34px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#6f6b62" style-hover="background:#f4f2ec">+</div>
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600;margin-bottom:6px">Rate</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;padding:9px 12px;border:1px solid #ddd8cd;border-radius:8px;background:#fff">{{ pending.price }}</div>
+                  </div>
+                  <div style="display:flex;gap:8px;align-self:flex-end">
+                    <div onClick="{{ cancelScan }}" style="font-size:12.5px;font-weight:500;padding:10px 14px;border-radius:8px;border:1px solid #ddd8cd;cursor:pointer;background:#fff" style-hover="background:#f7f5f0">Discard</div>
+                    <div onClick="{{ confirmScan }}" style="font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:8px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">Add to bill</div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="display:grid;grid-template-columns:32px minmax(88px,1.1fr) minmax(150px,2.4fr) minmax(56px,.85fr) minmax(72px,1fr) minmax(84px,1.1fr) 26px;gap:10px;padding:10px 17px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+                <div>#</div><div>SKU</div><div>Part</div><div style="text-align:right">Qty</div><div style="text-align:right">Rate</div><div style="text-align:right">Amount</div><div></div>
+              </div>
+              <sc-for list="{{ posLines }}" as="l" hint-placeholder-count="3">
+                <div style="display:grid;grid-template-columns:32px minmax(88px,1.1fr) minmax(150px,2.4fr) minmax(56px,.85fr) minmax(72px,1fr) minmax(84px,1.1fr) 26px;gap:10px;padding:11px 17px;border-bottom:1px solid #f2efe8;align-items:center" style-hover="background:#fbfaf7">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#a9a49a">{{ l.n }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6f6b62">{{ l.sku }}</div>
+                  <div style="font-size:12.5px">{{ l.name }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ l.qty }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#6f6b62">{{ l.rate }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ l.amount }}</div>
+                  <div onClick="{{ l.onRemove }}" style="text-align:center;cursor:pointer;color:#b5b0a5;font-size:14px" style-hover="color:#b93a2f">×</div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ posEmpty }}">
+                <div style="padding:44px 20px;text-align:center;color:#a9a49a;font-size:13px">Scan a part to start the bill</div>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:17px">
+              <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600;margin-bottom:11px">Customer</div>
+              <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid #e6e2d9;border-radius:9px;background:#faf9f5">
+                <div style="width:32px;height:32px;border-radius:50%;background:#eee9df;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#5c584f">WI</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:500">Walk-in customer</div>
+                  <div style="font-size:11px;color:#8a867c;margin-top:2px">Cash sale · no credit</div>
+                </div>
+                <div style="font-size:11.5px;color:#b8701a;font-weight:500;cursor:pointer">Change</div>
+              </div>
+            </div>
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:17px">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ posTotals }}" as="t" hint-placeholder-count="4">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px">
+                    <div style="color:{{ t.color }}">{{ t.label }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-weight:500;color:{{ t.color }}">{{ t.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="border-top:1px solid #ece8df;margin-top:13px;padding-top:13px;display:flex;justify-content:space-between;align-items:baseline">
+                <div style="font-size:13px;font-weight:600">Total</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-.02em">{{ posGrand }}</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:15px">
+                <sc-for list="{{ payModes }}" as="p" hint-placeholder-count="3">
+                  <div onClick="{{ p.onClick }}" style="text-align:center;font-size:12px;font-weight:500;padding:9px 4px;border-radius:8px;cursor:pointer;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.color }}">{{ p.label }}</div>
+                </sc-for>
+              </div>
+              <div onClick="{{ checkout }}" style="margin-top:11px;text-align:center;font-size:13.5px;font-weight:600;padding:13px;border-radius:9px;background:#e08a1e;color:#16181d;cursor:pointer" style-hover="background:#f0a03a">Complete sale · F9</div>
+              <div style="text-align:center;font-size:11px;color:#8a867c;margin-top:9px">Stock updates automatically on completion</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isStock }}">
+        <div data-screen-label="Stock" style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;max-width:1600px">
+          <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+            <div style="padding:13px 17px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:8px;background:#f4f2ec;border:1px solid #e6e2d9;border-radius:8px;padding:7px 11px;width:260px">
+                <div style="width:11px;height:11px;border:1.6px solid #9c978c;border-radius:50%;flex:none"></div>
+                <input value="{{ stockQuery }}" onChange="{{ onStockQuery }}" placeholder="Search SKU, part or brand…" style="border:0;background:transparent;outline:none;font-size:12.5px;width:100%">
+              </div>
+              <sc-for list="{{ catFilters }}" as="c" hint-placeholder-count="5">
+                <div onClick="{{ c.onClick }}" style="font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:20px;cursor:pointer;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.color }}">{{ c.label }}</div>
+              </sc-for>
+              <div style="flex:1"></div>
+              <div onClick="{{ toggleLow }}" style="font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:20px;cursor:pointer;border:1px solid {{ lowBorder }};background:{{ lowBg }};color:{{ lowColor }}">Below re-order only</div>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(84px,.9fr) minmax(150px,2.1fr) minmax(72px,.9fr) minmax(78px,.9fr) minmax(48px,.6fr) minmax(66px,.75fr) minmax(70px,.85fr) minmax(74px,.9fr);gap:10px;padding:10px 17px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+              <div>SKU</div><div>Part</div><div>Brand</div><div>Category</div><div>Bin</div><div style="text-align:right">On hand</div><div style="text-align:right">Cost</div><div style="text-align:right">Retail</div>
+            </div>
+            <div style="">
+              <sc-for list="{{ stockRows }}" as="r" hint-placeholder-count="10">
+                <div onClick="{{ r.onClick }}" style="display:grid;grid-template-columns:minmax(84px,.9fr) minmax(150px,2.1fr) minmax(72px,.9fr) minmax(78px,.9fr) minmax(48px,.6fr) minmax(66px,.75fr) minmax(70px,.85fr) minmax(74px,.9fr);gap:10px;padding:11px 17px;border-bottom:1px solid #f2efe8;align-items:center;cursor:pointer;background:{{ r.selBg }}" style-hover="background:#fbfaf7">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6f6b62">{{ r.sku }}</div>
+                  <div style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div>
+                  <div style="font-size:12px;color:#6f6b62">{{ r.brand }}</div>
+                  <div style="font-size:12px;color:#6f6b62">{{ r.cat }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#8a867c">{{ r.loc }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;color:{{ r.qtyColor }}">{{ r.qty }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6f6b62">{{ r.cost }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500">{{ r.price }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="padding:11px 17px;background:#faf9f5;border-top:1px solid #ece8df;display:flex;align-items:center;gap:14px;font-size:11.5px;color:#6f6b62">
+              <div>{{ stockCountLabel }}</div>
+              <div style="flex:1"></div>
+              <div>Stock value at cost <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:#14161a">{{ stockValue }}</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:17px">
+              <div style="display:flex;align-items:flex-start;gap:10px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:15.5px;font-weight:600;line-height:1.25">{{ item.name }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#807c73;margin-top:4px">{{ item.sku }} · {{ item.brand }}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:2px;margin-top:14px;padding:11px;border-radius:8px;background:#16181d;justify-content:center">
+                <sc-for list="{{ item.bars }}" as="b" hint-placeholder-count="20">
+                  <div style="width:{{ b.w }};height:26px;background:{{ b.c }}"></div>
+                </sc-for>
+              </div>
+              <div style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#807c73;margin-top:6px;letter-spacing:.14em">{{ item.barcode }}</div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px">
+                <sc-for list="{{ item.stats }}" as="s" hint-placeholder-count="4">
+                  <div style="padding:10px 12px;border-radius:8px;background:#faf9f5;border:1px solid #f0ece3">
+                    <div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">{{ s.label }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;margin-top:5px;color:{{ s.color }}">{{ s.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px">
+                <div onClick="{{ adjustStock }}" style="text-align:center;font-size:12.5px;font-weight:500;padding:9px;border-radius:8px;border:1px solid #ddd8cd;cursor:pointer" style-hover="background:#f7f5f0">Adjust stock</div>
+                <div onClick="{{ goPurchase }}" style="text-align:center;font-size:12.5px;font-weight:600;padding:9px;border-radius:8px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">Re-order</div>
+              </div>
+            </div>
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:13px 17px;border-bottom:1px solid #ece8df;font-weight:600;font-size:14px">Movement history</div>
+              <sc-for list="{{ item.moves }}" as="m" hint-placeholder-count="6">
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:8px;padding:10px 17px;border-bottom:1px solid #f2efe8;align-items:center">
+                  <div style="min-width:0">
+                    <div style="font-size:12px;font-weight:500">{{ m.doc }}</div>
+                    <div style="font-size:10.5px;color:#8a867c;margin-top:2px">{{ m.date }} · {{ m.note }}</div>
+                  </div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:{{ m.color }}">{{ m.delta }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#8a867c">{{ m.balance }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPurchase }}">
+        <div data-screen-label="Purchasing" style="display:flex;flex-direction:column;gap:16px;max-width:1500px">
+          <div style="display:flex;gap:6px;background:#eae7df;padding:4px;border-radius:9px;width:fit-content">
+            <sc-for list="{{ purchaseTabs }}" as="t" hint-placeholder-count="2">
+              <div onClick="{{ t.onClick }}" style="font-size:12.5px;font-weight:600;padding:7px 18px;border-radius:7px;cursor:pointer;background:{{ t.bg }};color:{{ t.color }}">{{ t.label }}</div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:13px 17px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px">
+                <div style="font-weight:600;font-size:14px">{{ poListTitle }}</div>
+                <div style="flex:1"></div>
+                <div style="font-size:12px;font-weight:600;color:#b8701a;cursor:pointer">+ New PO</div>
+              </div>
+              <sc-for list="{{ poList }}" as="p" hint-placeholder-count="5">
+                <div onClick="{{ p.onClick }}" style="padding:13px 17px;border-bottom:1px solid #f2efe8;cursor:pointer;border-left:3px solid {{ p.selBar }};background:{{ p.selBg }}" style-hover="background:#fbfaf7">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600">{{ p.id }}</div>
+                    <div style="flex:1"></div>
+                    <div style="font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:{{ p.statusBg }};color:{{ p.statusColor }}">{{ p.status }}</div>
+                  </div>
+                  <div style="font-size:13px;font-weight:500;margin-top:6px">{{ p.supplier }}</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+                    <div style="font-size:11.5px;color:#8a867c">{{ p.lines }} lines · {{ p.date }}</div>
+                    <div style="flex:1"></div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600">{{ p.total }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:15px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:flex-start;gap:12px">
+                <div style="flex:1">
+                  <div style="font-size:15.5px;font-weight:600">{{ grn.title }}</div>
+                  <div style="font-size:12px;color:#807c73;margin-top:4px">{{ grn.sub }}</div>
+                </div>
+                <div style="font-size:11px;font-weight:600;padding:4px 9px;border-radius:5px;background:{{ grn.statusBg }};color:{{ grn.statusColor }}">{{ grn.status }}</div>
+              </div>
+              <div style="display:grid;grid-template-columns:minmax(88px,1fr) minmax(140px,2.4fr) minmax(64px,.8fr) minmax(84px,1fr) minmax(84px,1fr);gap:10px;padding:10px 18px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+                <div>SKU</div><div>Part</div><div style="text-align:right">Ordered</div><div style="text-align:right">{{ grn.qtyHeader }}</div><div style="text-align:right">Amount</div>
+              </div>
+              <sc-for list="{{ grn.lines }}" as="l" hint-placeholder-count="5">
+                <div style="display:grid;grid-template-columns:minmax(88px,1fr) minmax(140px,2.4fr) minmax(64px,.8fr) minmax(84px,1fr) minmax(84px,1fr);gap:10px;padding:10px 18px;border-bottom:1px solid #f2efe8;align-items:center">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6f6b62">{{ l.sku }}</div>
+                  <div style="font-size:12.5px">{{ l.name }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#6f6b62">{{ l.ordered }}</div>
+                  <div style="display:flex;justify-content:flex-end">
+                    <input value="{{ l.received }}" onChange="{{ l.onChange }}" style="width:66px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;padding:5px 8px;border:1px solid #ddd8cd;border-radius:6px;outline:none;background:#fffdf9">
+                  </div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ l.amount }}</div>
+                </div>
+              </sc-for>
+              <div style="padding:16px 18px;display:flex;align-items:center;gap:16px;background:#faf9f5">
+                <div>
+                  <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600">Receiving value</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;margin-top:5px">{{ grn.total }}</div>
+                </div>
+                <div style="flex:1"></div>
+                <div style="font-size:12.5px;font-weight:500;padding:10px 15px;border-radius:8px;border:1px solid #ddd8cd;cursor:pointer;background:#fff" style-hover="background:#f4f2ec">Attach supplier invoice</div>
+                <div onClick="{{ postGrn }}" style="font-size:12.5px;font-weight:600;padding:10px 17px;border-radius:8px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">Post GRN → update stock</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isParties }}">
+        <div data-screen-label="Ledgers" style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start;max-width:1500px">
+          <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+            <div style="padding:11px 13px;border-bottom:1px solid #ece8df;display:flex;gap:6px">
+              <sc-for list="{{ partyTabs }}" as="t" hint-placeholder-count="2">
+                <div onClick="{{ t.onClick }}" style="flex:1;text-align:center;font-size:12.5px;font-weight:600;padding:7px 10px;border-radius:7px;cursor:pointer;background:{{ t.bg }};color:{{ t.color }}">{{ t.label }}</div>
+              </sc-for>
+            </div>
+            <div style="padding:11px 17px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px">
+              <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600">{{ partyListTitle }}</div>
+              <div style="flex:1"></div>
+              <div style="font-size:12px;font-weight:600;color:#b8701a;cursor:pointer">+ Add</div>
+            </div>
+            <sc-for list="{{ partyList }}" as="p" hint-placeholder-count="6">
+              <div onClick="{{ p.onClick }}" style="padding:12px 17px;border-bottom:1px solid #f2efe8;cursor:pointer;border-left:3px solid {{ p.selBar }};background:{{ p.selBg }};display:flex;align-items:center;gap:11px" style-hover="background:#fbfaf7">
+                <div style="width:32px;height:32px;flex:none;border-radius:50%;background:#f1eee7;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:#5c584f">{{ p.initials }}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</div>
+                  <div style="font-size:11px;color:#8a867c;margin-top:2px">{{ p.meta }}</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:{{ p.balColor }}">{{ p.balance }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:18px">
+              <div style="display:flex;align-items:flex-start;gap:16px">
+                <div style="flex:1">
+                  <div style="font-size:19px;font-weight:600;letter-spacing:-.01em">{{ party.name }}</div>
+                  <div style="font-size:12.5px;color:#6f6b62;margin-top:5px">{{ party.contact }}</div>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <div style="font-size:12.5px;font-weight:500;padding:8px 14px;border-radius:7px;border:1px solid #ddd8cd;cursor:pointer" style-hover="background:#f7f5f0">Statement</div>
+                  <div onClick="{{ recordPayment }}" style="font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:7px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">{{ party.payLabel }}</div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:17px">
+                <sc-for list="{{ party.stats }}" as="s" hint-placeholder-count="4">
+                  <div style="padding:12px 14px;border-radius:9px;background:#faf9f5;border:1px solid #f0ece3">
+                    <div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">{{ s.label }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;margin-top:6px;color:{{ s.color }}">{{ s.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:13px 18px;border-bottom:1px solid #ece8df;font-weight:600;font-size:14px">Ledger</div>
+              <div style="display:grid;grid-template-columns:minmax(72px,.85fr) minmax(90px,1.05fr) minmax(140px,2.2fr) minmax(80px,1fr) minmax(80px,1fr) minmax(92px,1.15fr);gap:12px;padding:10px 18px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+                <div>Date</div><div>Document</div><div>Narration</div><div style="text-align:right">Debit</div><div style="text-align:right">Credit</div><div style="text-align:right">Balance</div>
+              </div>
+              <sc-for list="{{ party.ledger }}" as="r" hint-placeholder-count="6">
+                <div style="display:grid;grid-template-columns:minmax(72px,.85fr) minmax(90px,1.05fr) minmax(140px,2.2fr) minmax(80px,1fr) minmax(80px,1fr) minmax(92px,1.15fr);gap:12px;padding:11px 18px;border-bottom:1px solid #f2efe8;align-items:center" style-hover="background:#fbfaf7">
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#6f6b62">{{ r.date }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px">{{ r.doc }}</div>
+                  <div style="font-size:12.5px;color:#4d4a44">{{ r.note }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ r.debit }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ r.credit }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600">{{ r.balance }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAccounts }}">
+        <div data-screen-label="Accounting" style="display:flex;flex-direction:column;gap:18px;max-width:1500px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px">
+            <sc-for list="{{ acctKpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:16px 17px">
+                <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8a867c;font-weight:600">{{ k.label }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:23px;font-weight:600;margin-top:9px;color:{{ k.color }}">{{ k.value }}</div>
+                <div style="font-size:11.5px;color:#8a867c;margin-top:7px">{{ k.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:14px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px">
+                <div style="font-weight:600;font-size:14.5px">Daily cash report</div>
+                <div style="flex:1"></div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#807c73">{{ today }}</div>
+              </div>
+              <sc-for list="{{ cashRows }}" as="c" hint-placeholder-count="7">
+                <div style="display:grid;grid-template-columns:minmax(140px,1fr) 110px 110px;gap:12px;padding:11px 18px;border-bottom:1px solid #f2efe8;align-items:center;background:{{ c.bg }}">
+                  <div style="font-size:12.5px;font-weight:{{ c.weight }};color:{{ c.labelColor }}">{{ c.label }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8a867c">{{ c.count }}</div>
+                  <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:{{ c.weight }};color:{{ c.color }}">{{ c.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+                <div style="padding:14px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:10px">
+                  <div style="font-weight:600;font-size:14.5px">Expenses today</div>
+                  <div style="flex:1"></div>
+                  <div onClick="{{ addExpense }}" style="font-size:12px;font-weight:600;color:#b8701a;cursor:pointer">+ Record</div>
+                </div>
+                <sc-for list="{{ expenses }}" as="e" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,100px);gap:12px;padding:11px 18px;border-bottom:1px solid #f2efe8;align-items:center">
+                    <div>
+                      <div style="font-size:12.5px">{{ e.label }}</div>
+                      <div style="font-size:10.5px;color:#8a867c;margin-top:2px">{{ e.head }}</div>
+                    </div>
+                    <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500">{{ e.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="background:#16181d;border-radius:11px;padding:18px">
+                <div style="font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#7d7a72;font-weight:600">Profit &amp; loss — month to date</div>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+                  <sc-for list="{{ pl }}" as="p" hint-placeholder-count="5">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline">
+                      <div style="font-size:12.5px;color:{{ p.labelColor }}">{{ p.label }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:600;color:{{ p.color }}">{{ p.value }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="border-top:1px solid #2c2f36;margin-top:14px;padding-top:14px;display:flex;justify-content:space-between;align-items:baseline">
+                  <div style="font-size:13px;font-weight:600;color:#f2efe9">Net profit</div>
+                  <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:#e08a1e">{{ netProfit }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReports }}">
+        <div data-screen-label="Reports" style="display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;align-items:start;max-width:1500px">
+          <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+            <div style="padding:13px 17px;border-bottom:1px solid #ece8df;font-weight:600;font-size:14px">All reports</div>
+            <div style="">
+              <sc-for list="{{ reportList }}" as="r" hint-placeholder-count="12">
+                <div onClick="{{ r.onClick }}" style="padding:11px 17px;border-bottom:1px solid #f2efe8;cursor:pointer;border-left:3px solid {{ r.selBar }};background:{{ r.selBg }}" style-hover="background:#fbfaf7">
+                  <div style="font-size:12.5px;font-weight:{{ r.weight }}">{{ r.label }}</div>
+                  <div style="font-size:10.5px;color:#8a867c;margin-top:2px">{{ r.group }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+            <div style="padding:15px 18px;border-bottom:1px solid #ece8df;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <div style="font-size:15.5px;font-weight:600">{{ report.title }}</div>
+                <div style="font-size:11.5px;color:#807c73;margin-top:3px">{{ report.range }}</div>
+              </div>
+              <div style="flex:1"></div>
+              <div style="font-size:12px;font-weight:500;padding:7px 13px;border-radius:7px;border:1px solid #ddd8cd;cursor:pointer" style-hover="background:#f7f5f0">Export Excel</div>
+              <div style="font-size:12px;font-weight:500;padding:7px 13px;border-radius:7px;border:1px solid #ddd8cd;cursor:pointer" style-hover="background:#f7f5f0">Export PDF</div>
+              <div style="font-size:12px;font-weight:600;padding:7px 13px;border-radius:7px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">Print</div>
+            </div>
+            <div style="display:grid;grid-template-columns:{{ report.cols }};gap:12px;padding:10px 18px;background:#faf9f5;border-bottom:1px solid #ece8df;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a867c;font-weight:600">
+              <sc-for list="{{ report.headers }}" as="h" hint-placeholder-count="5">
+                <div style="text-align:{{ h.align }}">{{ h.label }}</div>
+              </sc-for>
+            </div>
+            <sc-for list="{{ report.rows }}" as="row" hint-placeholder-count="8">
+              <div style="display:grid;grid-template-columns:{{ report.cols }};gap:12px;padding:11px 18px;border-bottom:1px solid #f2efe8;align-items:center" style-hover="background:#fbfaf7">
+                <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="5">
+                  <div style="font-size:12.5px;text-align:{{ c.align }};font-family:{{ c.font }};font-weight:{{ c.weight }};color:{{ c.color }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.text }}</div>
+                </sc-for>
+              </div>
+            </sc-for>
+            <div style="display:grid;grid-template-columns:{{ report.cols }};gap:12px;padding:13px 18px;background:#faf9f5;border-top:1px solid #ece8df;align-items:center">
+              <sc-for list="{{ report.footer }}" as="f" hint-placeholder-count="5">
+                <div style="font-size:12.5px;font-weight:600;text-align:{{ f.align }};font-family:{{ f.font }}">{{ f.text }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReturns }}">
+        <div data-screen-label="Returns" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;max-width:1400px">
+          <sc-for list="{{ returnPanels }}" as="rp" hint-placeholder-count="2">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;overflow-x:auto;overflow-y:hidden">
+              <div style="padding:15px 18px;border-bottom:1px solid #ece8df">
+                <div style="font-size:15.5px;font-weight:600">{{ rp.title }}</div>
+                <div style="font-size:11.5px;color:#807c73;margin-top:4px">{{ rp.sub }}</div>
+              </div>
+              <sc-for list="{{ rp.rows }}" as="r" hint-placeholder-count="4">
+                <div style="padding:13px 18px;border-bottom:1px solid #f2efe8">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600">{{ r.doc }}</div>
+                    <div style="flex:1"></div>
+                    <div style="font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:{{ r.statusBg }};color:{{ r.statusColor }}">{{ r.status }}</div>
+                  </div>
+                  <div style="font-size:13px;font-weight:500;margin-top:6px">{{ r.party }}</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:5px">
+                    <div style="font-size:11.5px;color:#8a867c">{{ r.detail }}</div>
+                    <div style="flex:1"></div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600">{{ r.amount }}</div>
+                  </div>
+                </div>
+              </sc-for>
+              <div style="padding:14px 18px;background:#faf9f5;display:flex;align-items:center;gap:10px">
+                <div style="font-size:11.5px;color:#6f6b62">{{ rp.note }}</div>
+                <div style="flex:1"></div>
+                <div onClick="{{ rp.onClick }}" style="font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:8px;background:#16181d;color:#fff;cursor:pointer" style-hover="background:#2b2f38">{{ rp.cta }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSettings }}">
+        <div data-screen-label="Settings" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;max-width:1100px">
+          <sc-for list="{{ settingCards }}" as="s" hint-placeholder-count="6">
+            <div style="background:#fff;border:1px solid #e6e2d9;border-radius:11px;padding:18px">
+              <div style="font-size:14.5px;font-weight:600">{{ s.title }}</div>
+              <div style="font-size:12px;color:#807c73;margin-top:5px;line-height:1.5">{{ s.body }}</div>
+              <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">
+                <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:#faf9f5;border:1px solid #f0ece3">
+                    <div style="font-size:12.5px;flex:1">{{ r.label }}</div>
+                    <div style="font-size:11.5px;font-weight:600;color:{{ r.color }};font-family:'IBM Plex Mono',monospace">{{ r.value }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+
+  <sc-if value="{{ toast }}">
+    <div style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#16181d;color:#f2efe9;padding:13px 20px;border-radius:10px;display:flex;align-items:center;gap:11px;box-shadow:0 12px 32px rgba(20,22,26,.28);animation:toastIn .22s ease-out;z-index:50">
+      <div style="width:7px;height:7px;border-radius:50%;background:#4caf7d"></div>
+      <div style="font-size:13px;font-weight:500">{{ toast }}</div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;shopName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Qazi Spareparts&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;currency&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Rs.&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;defaultView&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dashboard&quot;,&quot;options&quot;:[&quot;dashboard&quot;,&quot;jobs&quot;,&quot;pos&quot;,&quot;stock&quot;,&quot;purchase&quot;,&quot;returns&quot;,&quot;parties&quot;,&quot;accounts&quot;,&quot;reports&quot;,&quot;settings&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;showFinancials&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Access&quot;}}">
+class Component extends DCLogic {
+  state = {
+    view: null, jobId: 'JC-2418', jobFilter: 'All',
+    posLines: [{ sku: 'FLT-3301', qty: 2 }, { sku: 'LUB-8010', qty: 1 }],
+    pending: null, pendingQty: 1, scanIdx: 0, payMode: 'Cash',
+    stockQuery: '', stockCat: 'All', lowOnly: false, itemSku: 'BRK-1042',
+    purchaseTab: 'po', poId: 'PO-0912', grnQty: {},
+    partyTab: 'suppliers', supplierId: 'SUP-01', customerId: 'CUS-01',
+    reportKey: 'stock-on-hand', toast: null,
+  };
+
+  ITEMS = [
+    { sku: 'BRK-1042', name: 'Brake Pad Set — Front', brand: 'Bosch', cat: 'Braking', loc: 'A-12', qty: 48, reorder: 20, cost: 3200, price: 4650 },
+    { sku: 'BRK-2088', name: 'Brake Disc Rotor 280mm', brand: 'TRW', cat: 'Braking', loc: 'A-14', qty: 6, reorder: 12, cost: 7800, price: 10900 },
+    { sku: 'FLT-3301', name: 'Oil Filter', brand: 'Denso', cat: 'Filters', loc: 'B-02', qty: 132, reorder: 40, cost: 620, price: 950 },
+    { sku: 'FLT-3315', name: 'Air Filter Element', brand: 'Mann', cat: 'Filters', loc: 'B-03', qty: 18, reorder: 25, cost: 1450, price: 2100 },
+    { sku: 'FLT-3402', name: 'Cabin Filter (Carbon)', brand: 'Mahle', cat: 'Filters', loc: 'B-05', qty: 9, reorder: 15, cost: 1850, price: 2750 },
+    { sku: 'ENG-5501', name: 'Spark Plug Iridium', brand: 'NGK', cat: 'Engine', loc: 'C-01', qty: 240, reorder: 60, cost: 780, price: 1250 },
+    { sku: 'ENG-5620', name: 'Timing Belt Kit', brand: 'Gates', cat: 'Engine', loc: 'C-07', qty: 11, reorder: 8, cost: 9400, price: 13500 },
+    { sku: 'SUS-6110', name: 'Shock Absorber — Front', brand: 'KYB', cat: 'Suspension', loc: 'D-04', qty: 22, reorder: 10, cost: 6200, price: 8900 },
+    { sku: 'SUS-6221', name: 'Control Arm Bush Set', brand: 'Febi', cat: 'Suspension', loc: 'D-06', qty: 4, reorder: 12, cost: 1900, price: 2950 },
+    { sku: 'ELE-7001', name: 'Battery 12V 65Ah', brand: 'Exide', cat: 'Electrical', loc: 'E-01', qty: 15, reorder: 6, cost: 14500, price: 19800 },
+    { sku: 'ELE-7130', name: 'Alternator Belt', brand: 'Contitech', cat: 'Electrical', loc: 'E-03', qty: 37, reorder: 20, cost: 1100, price: 1700 },
+    { sku: 'LUB-8010', name: 'Engine Oil 5W-30 (4L)', brand: 'Shell', cat: 'Lubricants', loc: 'F-01', qty: 64, reorder: 30, cost: 5600, price: 7900 },
+    { sku: 'LUB-8022', name: 'Coolant Concentrate 1L', brand: 'Total', cat: 'Lubricants', loc: 'F-02', qty: 3, reorder: 20, cost: 900, price: 1400 },
+    { sku: 'BOD-9040', name: 'Wiper Blade Pair 24"', brand: 'Bosch', cat: 'Body', loc: 'G-02', qty: 41, reorder: 15, cost: 1250, price: 1950 },
+  ];
+
+  STATUSES = ['Estimate given', 'Approved by customer', 'Awaiting parts', 'In progress', 'Ready for delivery', 'Delivered', 'Invoiced / paid'];
+  SHORT = ['Estimate', 'Approved', 'Awaiting parts', 'In progress', 'Ready', 'Delivered', 'Invoiced'];
+
+  JOBS = [
+    { id: 'JC-2418', customer: 'Ahmed Raza', phone: '0300-4471902', since: '2021', vehicleCount: 2, vehicle: 'Toyota Corolla Altis 2018', plate: 'ABC-4471', tech: 'Bilal', status: 'In progress',
+      parts: [['BRK-1042', 1], ['BRK-2088', 2], ['LUB-8010', 1], ['FLT-3301', 1]],
+      labour: [['Front brake overhaul', 'Bilal', 4500], ['Oil service', 'Kashif', 1200], ['Wheel alignment', 'Bilal', 2500]],
+      meta: [['Odometer', '84,210 km'], ['Last service', '14 Feb 2026'], ['Engine', '1.6 VVTi']] },
+    { id: 'JC-2417', customer: 'Fatima Khan', phone: '0321-8890114', since: '2023', vehicleCount: 1, vehicle: 'Honda Civic Oriel 2020', plate: 'LEB-2290', tech: 'Usman', status: 'Ready for delivery',
+      parts: [['FLT-3402', 1], ['ENG-5501', 4], ['BOD-9040', 1]],
+      labour: [['Full tune-up', 'Usman', 6500], ['AC service', 'Usman', 3200]],
+      meta: [['Odometer', '41,905 km'], ['Last service', '02 Jun 2026'], ['Engine', '1.8 i-VTEC']] },
+    { id: 'JC-2416', customer: 'Hassan Motors (Fleet)', phone: '042-35770021', since: '2019', vehicleCount: 14, vehicle: 'Suzuki Cultus VXL 2016', plate: 'RIQ-8812', tech: 'Bilal', status: 'Awaiting parts',
+      parts: [['SUS-6110', 2], ['SUS-6221', 1]],
+      labour: [['Front suspension rebuild', 'Bilal', 8500]],
+      meta: [['Odometer', '156,440 km'], ['Last service', '28 Apr 2026'], ['Engine', '1.0 K10B']] },
+    { id: 'JC-2415', customer: 'Zainab Ali', phone: '0333-2210984', since: '2024', vehicleCount: 1, vehicle: 'Toyota Vitz 2015', plate: 'LZH-3390', tech: 'Kashif', status: 'Approved by customer',
+      parts: [['ELE-7001', 1], ['ELE-7130', 1]],
+      labour: [['Battery + charging system check', 'Kashif', 2200]],
+      meta: [['Odometer', '98,120 km'], ['Last service', '11 Jan 2026'], ['Engine', '1.0 1KR']] },
+    { id: 'JC-2414', customer: 'Imran Sheikh', phone: '0301-7784410', since: '2022', vehicleCount: 3, vehicle: 'Honda City Aspire 2019', plate: 'AJK-1120', tech: 'Unassigned', status: 'Estimate given',
+      parts: [['ENG-5620', 1], ['LUB-8010', 1]],
+      labour: [['Timing belt replacement', 'Unassigned', 11000]],
+      meta: [['Odometer', '112,330 km'], ['Last service', '19 Mar 2026'], ['Engine', '1.5 i-VTEC']] },
+    { id: 'JC-2413', customer: 'Noor Traders', phone: '042-35998112', since: '2020', vehicleCount: 6, vehicle: 'Toyota Hilux Revo 2021', plate: 'TKL-5567', tech: 'Usman', status: 'Delivered',
+      parts: [['FLT-3315', 1], ['LUB-8010', 2]],
+      labour: [['Major service 10k', 'Usman', 5800]],
+      meta: [['Odometer', '62,770 km'], ['Last service', '30 Jul 2026'], ['Engine', '2.8 GD-6']] },
+    { id: 'JC-2412', customer: 'Sana Malik', phone: '0345-6612300', since: '2025', vehicleCount: 1, vehicle: 'Suzuki Alto VXL 2022', plate: 'LEA-9034', tech: 'Kashif', status: 'Invoiced / paid',
+      parts: [['FLT-3301', 1], ['ENG-5501', 3]],
+      labour: [['Basic service', 'Kashif', 1800]],
+      meta: [['Odometer', '28,905 km'], ['Last service', '05 Aug 2026'], ['Engine', '0.66 R06A']] },
+  ];
+
+  POS = [
+    { id: 'PO-0912', supplier: 'Al-Karam Auto Traders', status: 'Approved', date: '06 Aug 2026', lines: [['BRK-1042', 20], ['BRK-2088', 12], ['FLT-3301', 60], ['SUS-6221', 24]] },
+    { id: 'PO-0911', supplier: 'Denso Distribution (Pvt)', status: 'Received', date: '04 Aug 2026', lines: [['FLT-3301', 40], ['FLT-3315', 30], ['FLT-3402', 25]] },
+    { id: 'PO-0910', supplier: 'Speedline Parts Co.', status: 'Approved', date: '03 Aug 2026', lines: [['ENG-5501', 120], ['ENG-5620', 10], ['ELE-7130', 40], ['BOD-9040', 20]] },
+    { id: 'PO-0909', supplier: 'Gulf Lubricants', status: 'Draft', date: '01 Aug 2026', lines: [['LUB-8010', 24], ['LUB-8022', 40]] },
+    { id: 'PO-0908', supplier: 'TRW Authorized Dealer', status: 'Partially received', date: '28 Jul 2026', lines: [['BRK-2088', 18], ['SUS-6110', 12]] },
+  ];
+
+  SUPPLIERS = [
+    { id: 'SUP-01', name: 'Al-Karam Auto Traders', contact: '042-37651120 · Brandreth Road, Lahore', meta: '38 POs · 30-day terms', balance: 428600 },
+    { id: 'SUP-02', name: 'Denso Distribution (Pvt)', contact: '021-34990088 · Karachi', meta: '21 POs · 15-day terms', balance: 96200 },
+    { id: 'SUP-03', name: 'Speedline Parts Co.', contact: '042-35112240 · Lahore', meta: '52 POs · 45-day terms', balance: 612400 },
+    { id: 'SUP-04', name: 'Gulf Lubricants', contact: '051-2298871 · Rawalpindi', meta: '14 POs · Cash', balance: 0 },
+    { id: 'SUP-05', name: 'TRW Authorized Dealer', contact: '042-35880012 · Lahore', meta: '9 POs · 30-day terms', balance: 152900 },
+  ];
+
+  CUSTOMERS = [
+    { id: 'CUS-01', name: 'Hassan Motors (Fleet)', contact: '042-35770021 · Fleet account, 14 vehicles', meta: 'Credit limit 500,000', balance: 218400 },
+    { id: 'CUS-02', name: 'Ahmed Raza', contact: '0300-4471902 · Walk-in, 2 vehicles', meta: 'Since 2021', balance: 34500 },
+    { id: 'CUS-03', name: 'Noor Traders', contact: '042-35998112 · Fleet account, 6 vehicles', meta: 'Credit limit 300,000', balance: 96700 },
+    { id: 'CUS-04', name: 'Fatima Khan', contact: '0321-8890114 · Walk-in, 1 vehicle', meta: 'Since 2023', balance: 0 },
+    { id: 'CUS-05', name: 'Imran Sheikh', contact: '0301-7784410 · Walk-in, 3 vehicles', meta: 'Since 2022', balance: 12800 },
+    { id: 'CUS-06', name: 'Sana Malik', contact: '0345-6612300 · Walk-in, 1 vehicle', meta: 'Since 2025', balance: 0 },
+  ];
+
+  REPORTS = [
+    ['stock-on-hand', 'Stock on hand', 'Inventory'],
+    ['stock-movement', 'Stock movement', 'Inventory'],
+    ['low-stock', 'Low stock / re-order', 'Inventory'],
+    ['stock-valuation', 'Stock valuation', 'Inventory'],
+    ['purchase', 'Purchase register', 'Purchasing'],
+    ['supplier-purchase', 'Supplier-wise purchase', 'Purchasing'],
+    ['sales', 'Sales register', 'Sales'],
+    ['item-sales', 'Item-wise sales', 'Sales'],
+    ['customer-sales', 'Customer-wise sales', 'Sales'],
+    ['margin', 'Profit margin', 'Finance'],
+    ['outstanding', 'Outstanding balances', 'Finance'],
+    ['daily', 'Daily / monthly business', 'Finance'],
+  ];
+
+  cur() { return this.props.currency ?? 'Rs.'; }
+  nf(n) { return Math.round(n).toLocaleString('en-US'); }
+  m(n) { return this.cur() + ' ' + this.nf(n); }
+  item(sku) { return this.ITEMS.find(i => i.sku === sku) || this.ITEMS[0]; }
+  get view() { return this.state.view ?? (this.props.defaultView || 'dashboard'); }
+  go = v => this.setState({ view: v });
+  toast(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: null }), 2600); }
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  statusStyle(s) {
+    const map = {
+      'Estimate given': ['#f3f0e8', '#6f6b62'], 'Approved by customer': ['#eaf1f6', '#2b6a8c'],
+      'Awaiting parts': ['#fbeae7', '#b93a2f'], 'In progress': ['#fdf1de', '#a1741f'],
+      'Ready for delivery': ['#eef6f1', '#1f7a5a'], 'Delivered': ['#eef6f1', '#26694c'],
+      'Invoiced / paid': ['#ecebf5', '#4b4a86'], 'Approved': ['#eaf1f6', '#2b6a8c'],
+      'Received': ['#eef6f1', '#1f7a5a'], 'Draft': ['#f3f0e8', '#6f6b62'],
+      'Partially received': ['#fdf1de', '#a1741f'], 'Posted': ['#eef6f1', '#1f7a5a'],
+      'Pending': ['#fdf1de', '#a1741f'], 'Credited': ['#ecebf5', '#4b4a86'],
+    };
+    return map[s] || ['#f3f0e8', '#6f6b62'];
+  }
+
+  jobTotals(j) {
+    const parts = j.parts.map(([sku, q]) => { const it = this.item(sku); return { it, q, amt: it.price * q, cost: it.cost * q }; });
+    const partsTotal = parts.reduce((a, b) => a + b.amt, 0);
+    const partsCost = parts.reduce((a, b) => a + b.cost, 0);
+    const labourTotal = j.labour.reduce((a, l) => a + l[2], 0);
+    return { parts, partsTotal, partsCost, labourTotal, grand: partsTotal + labourTotal, margin: partsTotal - partsCost + labourTotal * 0.7 };
+  }
+
+  renderVals() {
+    const S = this.state, view = this.view, cur = this.cur();
+    const showMargin = this.props.showFinancials !== false;
+    const lows = this.ITEMS.filter(i => i.qty < i.reorder);
+
+    const navDef = [
+      ['Operations', [['dashboard', 'Dashboard', null], ['jobs', 'Job Cards', '4'], ['pos', 'Counter Sales', null], ['stock', 'Stock', String(lows.length)]]],
+      ['Procurement', [['purchase', 'Purchase & GRN', null], ['returns', 'Returns', '2']]],
+      ['Partners', [['parties', 'Suppliers & Customers', null]]],
+      ['Finance', [['accounts', 'Accounting', null], ['reports', 'Reports', null]]],
+      ['System', [['settings', 'Settings & Access', null]]],
+    ];
+    const navGroups = navDef.map(([label, items]) => ({
+      label,
+      items: items.map(([key, lbl, badge]) => {
+        const on = view === key;
+        return {
+          key, label: lbl, badge, onClick: () => this.go(key),
+          bg: on ? '#23262d' : 'transparent', color: on ? '#f2efe9' : '#9a978f',
+          weight: on ? '600' : '400', bar: on ? '#e08a1e' : 'transparent',
+          badgeBg: on ? '#e08a1e' : '#2a2d34', badgeColor: on ? '#16181d' : '#a09c93',
+        };
+      }),
+    }));
+
+    const titles = {
+      dashboard: ['Dashboard', 'Everything that needs your attention this morning'],
+      jobs: ['Job Cards', 'Customer → vehicle → parts and labour'],
+      pos: ['Counter Sales', 'Scan, confirm each line, complete the bill'],
+      stock: ['Stock Management', 'Live stock on hand, movement and adjustments'],
+      purchase: ['Purchase & Goods Receipt', 'PO → GRN → automatic stock update'],
+      returns: ['Stock Returns', 'Customer returns and supplier returns'],
+      parties: ['Suppliers & Customers', 'Ledgers, balances and payment tracking'],
+      accounts: ['Accounting', 'Cash, bank, expenses and profit'],
+      reports: ['Reports', 'Every report exportable to Excel or PDF'],
+      settings: ['Settings & Access', 'Users, backup, barcode and branches'],
+    };
+    const [pageTitle, pageSubtitle] = titles[view] || titles.dashboard;
+
+    const v = {
+      shopName: this.props.shopName ?? 'Qazi Spareparts',
+      today: '09 Aug 2026',
+      navGroups, pageTitle, pageSubtitle, showMargin, toast: S.toast,
+      isDashboard: view === 'dashboard', isJobs: view === 'jobs', isPos: view === 'pos',
+      isStock: view === 'stock', isPurchase: view === 'purchase', isParties: view === 'parties',
+      isAccounts: view === 'accounts', isReports: view === 'reports', isReturns: view === 'returns',
+      isSettings: view === 'settings',
+      goJobs: () => this.go('jobs'), goStock: () => this.go('stock'), goPurchase: () => this.go('purchase'),
+    };
+
+    // ---------- dashboard ----------
+    v.kpis = [
+      { label: 'Cash in hand today', value: this.m(184250), delta: '+12.4%', note: 'vs yesterday', deltaBg: '#eef6f1', deltaColor: '#1f7a5a' },
+      { label: 'Gross margin today', value: this.m(71480), delta: '38.8%', note: 'of sales', deltaBg: '#eef6f1', deltaColor: '#1f7a5a' },
+      { label: 'Receivables', value: this.m(362400), delta: '9 parties', note: '2 overdue 30d+', deltaBg: '#fbeae7', deltaColor: '#b93a2f' },
+      { label: 'Payables', value: this.m(1290100), delta: '5 suppliers', note: 'next due 12 Aug', deltaBg: '#fdf1de', deltaColor: '#a1741f' },
+    ];
+    const pipeColors = ['#c5c0b4', '#2b6a8c', '#b93a2f', '#e08a1e', '#1f7a5a', '#4b8f70', '#4b4a86'];
+    const counts = [1, 1, 1, 1, 1, 1, 1];
+    this.JOBS.forEach(j => { const i = this.STATUSES.indexOf(j.status); if (i >= 0) counts[i] = counts[i]; });
+    v.pipeline = this.STATUSES.map((s, i) => ({
+      label: this.SHORT[i], color: pipeColors[i],
+      count: [2, 1, 1, 3, 2, 4, 6][i],
+    }));
+    v.techs = [
+      { name: 'Bilal Ahmed', pct: '86%', stat: '11 jobs · 42 hrs', color: '#e08a1e' },
+      { name: 'Usman Tariq', pct: '72%', stat: '9 jobs · 35 hrs', color: '#2b6a8c' },
+      { name: 'Kashif Raza', pct: '54%', stat: '7 jobs · 26 hrs', color: '#4b8f70' },
+    ];
+    v.lowCount = String(lows.length);
+    v.lowStock = lows.map(i => ({ ...i, qty: String(i.qty), reorder: String(i.reorder), onClick: () => this.setState({ view: 'stock', itemSku: i.sku }) }));
+    v.moneyRows = [
+      { label: 'Cash drawer', value: this.m(184250), color: '#14161a' },
+      { label: 'Bank — Meezan current', value: this.m(1842900), color: '#14161a' },
+      { label: 'Receivables', value: this.m(362400), color: '#1f7a5a' },
+      { label: 'Payables', value: '(' + this.m(1290100) + ')', color: '#b93a2f' },
+    ];
+    v.recentTx = [
+      ['INV-8841', 'Walk-in customer', 'Counter sale', 12450, 4120, 'Paid'],
+      ['JC-2417', 'Fatima Khan', 'Workshop job', 28900, 11340, 'Ready for delivery'],
+      ['INV-8840', 'Hassan Motors (Fleet)', 'Credit sale', 96700, 29010, 'Pending'],
+      ['GRN-1173', 'Denso Distribution', 'Goods receipt', 96200, 0, 'Received'],
+      ['INV-8839', 'Walk-in customer', 'Counter sale', 4650, 1450, 'Paid'],
+      ['JC-2413', 'Noor Traders', 'Workshop job', 21400, 8100, 'Delivered'],
+      ['CRN-0214', 'Ahmed Raza', 'Sales return', -2750, 0, 'Credited'],
+      ['INV-8838', 'Zainab Ali', 'Counter sale', 19800, 5300, 'Paid'],
+    ].map(([doc, party, type, amount, margin, status]) => {
+      const [bg, c] = this.statusStyle(status === 'Paid' ? 'Received' : status);
+      return { doc, party, type, amount: this.nf(amount), margin: margin ? this.nf(margin) : '—', status, statusBg: bg, statusColor: c };
+    });
+
+    // ---------- jobs ----------
+    const filters = ['All', 'Open', 'Awaiting parts', 'Ready for delivery'];
+    v.jobFilters = filters.map(f => {
+      const on = S.jobFilter === f;
+      return { label: f, onClick: () => this.setState({ jobFilter: f }), bg: on ? '#16181d' : '#fff', color: on ? '#fff' : '#5c584f', border: on ? '#16181d' : '#ddd8cd' };
+    });
+    const openSet = ['Approved by customer', 'Awaiting parts', 'In progress', 'Estimate given'];
+    const jobsFiltered = this.JOBS.filter(j =>
+      S.jobFilter === 'All' ? true : S.jobFilter === 'Open' ? openSet.includes(j.status) : j.status === S.jobFilter);
+    v.jobList = jobsFiltered.map(j => {
+      const t = this.jobTotals(j); const [bg, c] = this.statusStyle(j.status); const on = j.id === S.jobId;
+      return { id: j.id, customer: j.customer, vehicle: j.vehicle, plate: j.plate, tech: j.tech,
+        status: this.SHORT[this.STATUSES.indexOf(j.status)] || j.status, statusBg: bg, statusColor: c,
+        total: this.nf(t.grand), selBar: on ? '#e08a1e' : 'transparent', selBg: on ? '#fdfaf4' : '#fff',
+        onClick: () => this.setState({ jobId: j.id }) };
+    });
+    const job = this.JOBS.find(j => j.id === S.jobId) || this.JOBS[0];
+    const jt = this.jobTotals(job);
+    const si = this.STATUSES.indexOf(job.status);
+    const [jbg, jc] = this.statusStyle(job.status);
+    v.job = {
+      customer: job.customer, phone: job.phone, since: job.since, vehicleCount: String(job.vehicleCount),
+      status: job.status, statusBg: jbg, statusColor: jc,
+      vehicle: job.vehicle, plate: job.plate,
+      nextAction: si >= 6 ? 'Print invoice' : 'Move to ' + this.SHORT[si + 1],
+      steps: this.STATUSES.map((s, i) => ({
+        label: this.SHORT[i], color: i <= si ? (i === si ? '#e08a1e' : '#16181d') : '#e8e4db',
+        text: i <= si ? '#14161a' : '#a9a49a', weight: i === si ? '600' : '400',
+      })),
+      parts: jt.parts.map(p => ({ sku: p.it.sku, name: p.it.name, qty: String(p.q), rate: this.nf(p.it.price), amount: this.nf(p.amt) })),
+      labour: job.labour.map(l => ({ name: l[0], tech: l[1], amount: this.nf(l[2]) })),
+      vehicleMeta: job.meta.map(m => ({ label: m[0], value: m[1] })),
+      totals: [
+        { label: 'Parts', value: this.nf(jt.partsTotal) },
+        { label: 'Labour', value: this.nf(jt.labourTotal) },
+        { label: 'Discount', value: '0' },
+        { label: 'Tax (placeholder)', value: '0' },
+      ],
+      grand: this.m(jt.grand), margin: this.m(jt.margin),
+    };
+    v.advanceJob = () => this.toast(si >= 6 ? 'Invoice sent to printer' : job.id + ' moved to ' + this.SHORT[si + 1]);
+
+    // ---------- pos ----------
+    const scanQueue = ['ENG-5501', 'BRK-1042', 'BOD-9040', 'ELE-7001', 'FLT-3315'];
+    const pend = S.pending ? this.item(S.pending) : null;
+    v.hasPending = !!pend;
+    v.pending = pend ? { name: pend.name, sku: pend.sku, brand: pend.brand, price: this.nf(pend.price), stockNote: pend.qty + ' in stock · bin ' + pend.loc } : {};
+    v.pendingQty = String(S.pendingQty);
+    v.scanHint = pend ? 'Scanned — confirm quantity and rate to add' : 'Waiting for barcode… point the scanner at the part';
+    v.scan = () => this.setState(s => ({ pending: scanQueue[s.scanIdx % scanQueue.length], scanIdx: s.scanIdx + 1, pendingQty: 1 }));
+    v.cancelScan = () => this.setState({ pending: null });
+    v.pendingPlus = () => this.setState(s => ({ pendingQty: s.pendingQty + 1 }));
+    v.pendingMinus = () => this.setState(s => ({ pendingQty: Math.max(1, s.pendingQty - 1) }));
+    v.confirmScan = () => this.setState(s => ({ posLines: [...s.posLines, { sku: s.pending, qty: s.pendingQty }], pending: null, pendingQty: 1 }));
+    v.posLines = S.posLines.map((l, idx) => {
+      const it = this.item(l.sku);
+      return { n: String(idx + 1).padStart(2, '0'), sku: it.sku, name: it.name, qty: String(l.qty), rate: this.nf(it.price), amount: this.nf(it.price * l.qty),
+        onRemove: () => this.setState(s => ({ posLines: s.posLines.filter((_, i) => i !== idx) })) };
+    });
+    v.posEmpty = S.posLines.length === 0;
+    const posSub = S.posLines.reduce((a, l) => a + this.item(l.sku).price * l.qty, 0);
+    const posDisc = Math.round(posSub * 0.02);
+    v.posTotals = [
+      { label: 'Subtotal', value: this.nf(posSub), color: '#5c584f' },
+      { label: 'Discount 2%', value: '−' + this.nf(posDisc), color: '#b93a2f' },
+      { label: 'Tax (placeholder)', value: '0', color: '#8a867c' },
+      { label: 'Lines', value: String(S.posLines.length), color: '#8a867c' },
+    ];
+    v.posGrand = this.m(posSub - posDisc);
+    v.payModes = ['Cash', 'Card', 'Credit'].map(p => {
+      const on = S.payMode === p;
+      return { label: p, onClick: () => this.setState({ payMode: p }), bg: on ? '#16181d' : '#fff', color: on ? '#fff' : '#5c584f', border: on ? '#16181d' : '#ddd8cd' };
+    });
+    v.checkout = () => { this.toast('Sale completed · stock updated for ' + S.posLines.length + ' items'); this.setState({ posLines: [] }); };
+
+    // ---------- stock ----------
+    const cats = ['All', 'Braking', 'Filters', 'Engine', 'Suspension', 'Electrical', 'Lubricants'];
+    v.catFilters = cats.map(c => {
+      const on = S.stockCat === c;
+      return { label: c, onClick: () => this.setState({ stockCat: c }), bg: on ? '#16181d' : '#fff', color: on ? '#fff' : '#5c584f', border: on ? '#16181d' : '#ddd8cd' };
+    });
+    v.lowBg = S.lowOnly ? '#b93a2f' : '#fff'; v.lowColor = S.lowOnly ? '#fff' : '#5c584f'; v.lowBorder = S.lowOnly ? '#b93a2f' : '#ddd8cd';
+    v.toggleLow = () => this.setState(s => ({ lowOnly: !s.lowOnly }));
+    v.stockQuery = S.stockQuery;
+    v.onStockQuery = e => this.setState({ stockQuery: e.target.value });
+    const q = S.stockQuery.trim().toLowerCase();
+    const rows = this.ITEMS.filter(i =>
+      (S.stockCat === 'All' || i.cat === S.stockCat) && (!S.lowOnly || i.qty < i.reorder) &&
+      (!q || (i.sku + ' ' + i.name + ' ' + i.brand).toLowerCase().includes(q)));
+    v.stockRows = rows.map(i => ({
+      sku: i.sku, name: i.name, brand: i.brand, cat: i.cat, loc: i.loc, qty: String(i.qty),
+      cost: this.nf(i.cost), price: this.nf(i.price),
+      qtyColor: i.qty < i.reorder ? '#b93a2f' : '#14161a',
+      selBg: i.sku === S.itemSku ? '#fdfaf4' : 'transparent',
+      onClick: () => this.setState({ itemSku: i.sku }),
+    }));
+    v.stockCountLabel = rows.length + ' of ' + this.ITEMS.length + ' items';
+    v.stockValue = this.m(this.ITEMS.reduce((a, i) => a + i.cost * i.qty, 0));
+    const it = this.item(S.itemSku);
+    const seed = it.sku.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    v.item = {
+      name: it.name, sku: it.sku, brand: it.brand,
+      barcode: '8 ' + String(90000 + (seed % 9999)) + ' ' + String(100000 + (seed * 7 % 899999)),
+      bars: Array.from({ length: 34 }, (_, k) => ({ w: ((seed * (k + 3)) % 3) + 1 + 'px', c: (seed * (k + 1)) % 4 === 0 ? '#16181d' : '#f2efe9' })),
+      stats: [
+        { label: 'On hand', value: String(it.qty), color: it.qty < it.reorder ? '#b93a2f' : '#14161a' },
+        { label: 'Re-order level', value: String(it.reorder), color: '#14161a' },
+        { label: 'Avg cost', value: this.nf(it.cost), color: '#14161a' },
+        { label: 'Retail', value: this.nf(it.price), color: '#1f7a5a' },
+      ],
+      moves: [
+        { doc: 'INV-8841', date: '09 Aug', note: 'Counter sale', delta: '−2', balance: String(it.qty), color: '#b93a2f' },
+        { doc: 'JC-2418', date: '08 Aug', note: 'Issued to job card', delta: '−1', balance: String(it.qty + 2), color: '#b93a2f' },
+        { doc: 'GRN-1173', date: '06 Aug', note: 'Goods receipt', delta: '+20', balance: String(it.qty + 3), color: '#1f7a5a' },
+        { doc: 'ADJ-0042', date: '04 Aug', note: 'Stock count adjustment', delta: '−1', balance: String(it.qty - 17), color: '#b93a2f' },
+        { doc: 'CRN-0212', date: '02 Aug', note: 'Customer return', delta: '+1', balance: String(it.qty - 16), color: '#1f7a5a' },
+        { doc: 'INV-8802', date: '01 Aug', note: 'Counter sale', delta: '−4', balance: String(it.qty - 17), color: '#b93a2f' },
+      ],
+    };
+    v.adjustStock = () => this.toast('Stock adjustment entry opened for ' + it.sku);
+
+    // ---------- purchase ----------
+    v.purchaseTabs = [['po', 'Purchase Orders'], ['grn', 'Goods Receipt (GRN)']].map(([k, l]) => {
+      const on = S.purchaseTab === k;
+      return { label: l, onClick: () => this.setState({ purchaseTab: k }), bg: on ? '#fff' : 'transparent', color: on ? '#14161a' : '#6f6b62' };
+    });
+    const grnMode = S.purchaseTab === 'grn';
+    v.poListTitle = grnMode ? 'Approved POs awaiting receipt' : 'Purchase orders';
+    const poShown = grnMode ? this.POS.filter(p => p.status !== 'Draft' && p.status !== 'Received') : this.POS;
+    v.poList = poShown.map(p => {
+      const total = p.lines.reduce((a, [sku, q]) => a + this.item(sku).cost * q, 0);
+      const [bg, c] = this.statusStyle(p.status); const on = p.id === S.poId;
+      return { id: p.id, supplier: p.supplier, status: p.status, statusBg: bg, statusColor: c, date: p.date,
+        lines: String(p.lines.length), total: this.nf(total),
+        selBar: on ? '#e08a1e' : 'transparent', selBg: on ? '#fdfaf4' : '#fff',
+        onClick: () => this.setState({ poId: p.id }) };
+    });
+    const po = this.POS.find(p => p.id === S.poId) || this.POS[0];
+    const [pbg, pc] = this.statusStyle(po.status);
+    let grnTotal = 0;
+    const grnLines = po.lines.map(([sku, ordered]) => {
+      const i = this.item(sku);
+      const key = po.id + ':' + sku;
+      const recv = S.grnQty[key] !== undefined ? S.grnQty[key] : (grnMode ? ordered : ordered);
+      const n = parseInt(recv, 10) || 0;
+      grnTotal += n * i.cost;
+      return { sku, name: i.name, ordered: String(ordered), received: String(recv), amount: this.nf(n * i.cost),
+        onChange: e => this.setState(s => ({ grnQty: { ...s.grnQty, [key]: e.target.value } })) };
+    });
+    v.grn = {
+      title: grnMode ? 'Receive against ' + po.id : po.id + ' · ' + po.supplier,
+      sub: po.supplier + ' · ordered ' + po.date + ' · ' + po.lines.length + ' lines',
+      status: po.status, statusBg: pbg, statusColor: pc,
+      qtyHeader: grnMode ? 'Received' : 'Qty',
+      lines: grnLines, total: this.m(grnTotal),
+    };
+    v.postGrn = () => this.toast('GRN posted · stock updated for ' + po.lines.length + ' items');
+
+    // ---------- parties ----------
+    const supMode = S.partyTab === 'suppliers';
+    v.partyListTitle = supMode ? 'Suppliers' : 'Customers';
+    v.partyTabs = [['suppliers', 'Suppliers'], ['customers', 'Customers']].map(([k, l]) => {
+      const on = S.partyTab === k;
+      return { label: l, onClick: () => this.setState({ partyTab: k }), bg: on ? '#16181d' : '#f4f2ec', color: on ? '#fff' : '#6f6b62' };
+    });
+    const list = supMode ? this.SUPPLIERS : this.CUSTOMERS;
+    const selId = supMode ? S.supplierId : S.customerId;
+    v.partyList = list.map(p => ({
+      name: p.name, meta: p.meta, balance: p.balance ? this.nf(p.balance) : '—',
+      balColor: p.balance ? (supMode ? '#b93a2f' : '#a1741f') : '#a9a49a',
+      initials: p.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase(),
+      selBar: p.id === selId ? '#e08a1e' : 'transparent', selBg: p.id === selId ? '#fdfaf4' : '#fff',
+      onClick: () => this.setState(supMode ? { supplierId: p.id } : { customerId: p.id }),
+    }));
+    const party = list.find(p => p.id === selId) || list[0];
+    v.party = {
+      name: party.name, contact: party.contact,
+      payLabel: supMode ? 'Record payment' : 'Receive payment',
+      stats: supMode ? [
+        { label: 'Outstanding payable', value: this.m(party.balance), color: '#b93a2f' },
+        { label: 'Purchases YTD', value: this.m(3840000), color: '#14161a' },
+        { label: 'Open POs', value: '2', color: '#14161a' },
+        { label: 'Avg lead time', value: '4 days', color: '#14161a' },
+      ] : [
+        { label: 'Outstanding', value: this.m(party.balance), color: '#a1741f' },
+        { label: 'Purchases YTD', value: this.m(1120000), color: '#14161a' },
+        { label: 'Jobs completed', value: '18', color: '#14161a' },
+        { label: 'Avg margin', value: '34.2%', color: '#1f7a5a' },
+      ],
+      ledger: [
+        ['09 Aug', supMode ? 'GRN-1173' : 'INV-8840', supMode ? 'Goods received' : 'Credit sale', supMode ? '—' : '96,700', supMode ? '96,200' : '—', '218,400'],
+        ['06 Aug', supMode ? 'PAY-0441' : 'RCT-0318', 'Payment ' + (supMode ? 'made' : 'received'), supMode ? '150,000' : '—', supMode ? '—' : '50,000', '122,200'],
+        ['04 Aug', supMode ? 'GRN-1169' : 'JC-2413', supMode ? 'Goods received' : 'Workshop job', supMode ? '—' : '21,400', supMode ? '84,300' : '—', '272,200'],
+        ['01 Aug', supMode ? 'DRN-0038' : 'CRN-0214', supMode ? 'Debit note — return' : 'Sales return', supMode ? '12,400' : '—', supMode ? '—' : '2,750', '187,900'],
+        ['28 Jul', supMode ? 'GRN-1161' : 'INV-8798', supMode ? 'Goods received' : 'Credit sale', supMode ? '—' : '48,900', supMode ? '152,900' : '—', '200,300'],
+        ['24 Jul', 'OB-2026', 'Opening balance', '—', '47,400', '47,400'],
+      ].map(r => ({ date: r[0], doc: r[1], note: r[2], debit: r[3], credit: r[4], balance: r[5] })),
+    };
+    v.recordPayment = () => this.toast((supMode ? 'Payment' : 'Receipt') + ' entry opened for ' + party.name);
+
+    // ---------- accounting ----------
+    v.acctKpis = [
+      { label: 'Opening cash', value: this.m(96400), note: 'Carried from 08 Aug', color: '#14161a' },
+      { label: 'Cash received', value: this.m(214800), note: '26 receipts', color: '#1f7a5a' },
+      { label: 'Cash paid out', value: this.m(126950), note: '9 payments', color: '#b93a2f' },
+      { label: 'Closing cash', value: this.m(184250), note: 'Drawer + petty', color: '#14161a' },
+    ];
+    v.cashRows = [
+      ['Counter sales — cash', '18', 128400, '#1f7a5a', '400', '#4d4a44', 'transparent'],
+      ['Workshop jobs — cash', '6', 64900, '#1f7a5a', '400', '#4d4a44', 'transparent'],
+      ['Customer receipts on account', '2', 21500, '#1f7a5a', '400', '#4d4a44', 'transparent'],
+      ['Total inflow', '26', 214800, '#1f7a5a', '600', '#14161a', '#fafaf7'],
+      ['Supplier payments', '4', 96200, '#b93a2f', '400', '#4d4a44', 'transparent'],
+      ['Shop expenses', '5', 18750, '#b93a2f', '400', '#4d4a44', 'transparent'],
+      ['Cash to bank', '1', 12000, '#b93a2f', '400', '#4d4a44', 'transparent'],
+      ['Total outflow', '10', 126950, '#b93a2f', '600', '#14161a', '#fafaf7'],
+    ].map(r => ({ label: r[0], count: r[1], value: this.nf(r[2]), color: r[3], weight: r[4], labelColor: r[5], bg: r[6] }));
+    v.expenses = [
+      ['Workshop electricity', 'Utilities', 6400],
+      ['Tea & refreshments', 'Shop general', 1850],
+      ['Delivery rider fuel', 'Logistics', 3200],
+      ['Compressor repair', 'Maintenance', 5500],
+      ['Stationery & invoice books', 'Shop general', 1800],
+    ].map(e => ({ label: e[0], head: e[1], value: this.nf(e[2]) }));
+    v.addExpense = () => this.toast('Expense voucher opened');
+    v.pl = [
+      { label: 'Sales — counter', value: this.m(2840000), color: '#f2efe9', labelColor: '#a09c93' },
+      { label: 'Sales — workshop', value: this.m(1960000), color: '#f2efe9', labelColor: '#a09c93' },
+      { label: 'Cost of goods sold', value: '(' + this.m(3010000) + ')', color: '#e8877a', labelColor: '#a09c93' },
+      { label: 'Labour cost', value: '(' + this.m(480000) + ')', color: '#e8877a', labelColor: '#a09c93' },
+      { label: 'Operating expenses', value: '(' + this.m(392000) + ')', color: '#e8877a', labelColor: '#a09c93' },
+    ];
+    v.netProfit = this.m(918000);
+
+    // ---------- reports ----------
+    v.reportList = this.REPORTS.map(([key, label, group]) => ({
+      label, group, weight: key === S.reportKey ? '600' : '400',
+      selBar: key === S.reportKey ? '#e08a1e' : 'transparent',
+      selBg: key === S.reportKey ? '#fdfaf4' : '#fff',
+      onClick: () => this.setState({ reportKey: key }),
+    }));
+    const mono = "'IBM Plex Mono',monospace";
+    const sans = 'inherit';
+    const R = {};
+    R['stock-on-hand'] = {
+      title: 'Stock on hand', range: 'As at 09 Aug 2026 · all categories · main branch',
+      cols: 'minmax(84px,1fr) minmax(140px,2.3fr) minmax(72px,1fr) minmax(52px,.7fr) minmax(62px,.8fr) minmax(74px,1fr) minmax(88px,1.2fr)',
+      headers: [['SKU', 'left'], ['Part', 'left'], ['Brand', 'left'], ['Bin', 'left'], ['Qty', 'right'], ['Cost', 'right'], ['Value', 'right']],
+      rows: this.ITEMS.map(i => [[i.sku, 'left', mono, '400', '#6f6b62'], [i.name, 'left', sans, '400', '#14161a'], [i.brand, 'left', sans, '400', '#6f6b62'],
+        [i.loc, 'left', mono, '400', '#8a867c'], [String(i.qty), 'right', mono, '600', i.qty < i.reorder ? '#b93a2f' : '#14161a'],
+        [this.nf(i.cost), 'right', mono, '400', '#6f6b62'], [this.nf(i.cost * i.qty), 'right', mono, '500', '#14161a']]),
+      footer: [['', 'left', sans], ['14 items', 'left', sans], ['', 'left', sans], ['', 'left', sans],
+        [String(this.ITEMS.reduce((a, i) => a + i.qty, 0)), 'right', mono], ['', 'right', sans],
+        [this.nf(this.ITEMS.reduce((a, i) => a + i.cost * i.qty, 0)), 'right', mono]],
+    };
+    R['low-stock'] = {
+      title: 'Low stock / re-order report', range: 'Items below re-order level · 09 Aug 2026',
+      cols: 'minmax(84px,1fr) minmax(140px,2.3fr) minmax(72px,1fr) minmax(74px,.9fr) minmax(74px,.9fr) minmax(86px,1.1fr)',
+      headers: [['SKU', 'left'], ['Part', 'left'], ['Brand', 'left'], ['On hand', 'right'], ['Re-order', 'right'], ['Suggested', 'right']],
+      rows: lows.map(i => [[i.sku, 'left', mono, '400', '#6f6b62'], [i.name, 'left', sans, '400', '#14161a'], [i.brand, 'left', sans, '400', '#6f6b62'],
+        [String(i.qty), 'right', mono, '600', '#b93a2f'], [String(i.reorder), 'right', mono, '400', '#6f6b62'],
+        [String(i.reorder * 2 - i.qty), 'right', mono, '600', '#1f7a5a']]),
+      footer: [['', 'left', sans], [lows.length + ' items below level', 'left', sans], ['', 'left', sans], ['', 'right', sans], ['', 'right', sans], ['', 'right', sans]],
+    };
+    R['supplier-purchase'] = {
+      title: 'Supplier-wise purchase', range: '01 Jul – 09 Aug 2026',
+      cols: 'minmax(150px,2.2fr) minmax(56px,.8fr) minmax(100px,1.25fr) minmax(88px,1.1fr) minmax(100px,1.25fr)',
+      headers: [['Supplier', 'left'], ['POs', 'right'], ['Purchases', 'right'], ['Returns', 'right'], ['Outstanding', 'right']],
+      rows: this.SUPPLIERS.map((s, i) => [[s.name, 'left', sans, '400', '#14161a'], [String([12, 6, 18, 4, 3][i]), 'right', mono, '400', '#6f6b62'],
+        [this.nf([842000, 396000, 1240000, 184000, 298000][i]), 'right', mono, '500', '#14161a'],
+        [this.nf([12400, 0, 24800, 0, 6200][i]), 'right', mono, '400', '#b93a2f'],
+        [this.nf(s.balance), 'right', mono, '600', s.balance ? '#b93a2f' : '#a9a49a']]),
+      footer: [['Total', 'left', sans], ['43', 'right', mono], [this.nf(2960000), 'right', mono], [this.nf(43400), 'right', mono], [this.nf(1290100), 'right', mono]],
+    };
+    R['customer-sales'] = {
+      title: 'Customer-wise sales', range: '01 Jul – 09 Aug 2026',
+      cols: 'minmax(150px,2.2fr) minmax(64px,.8fr) minmax(94px,1.15fr) minmax(88px,1.1fr) minmax(72px,.9fr) minmax(94px,1.15fr)',
+      headers: [['Customer', 'left'], ['Invoices', 'right'], ['Sales', 'right'], ['Margin', 'right'], ['Margin %', 'right'], ['Outstanding', 'right']],
+      rows: this.CUSTOMERS.map((c, i) => {
+        const sales = [612000, 148000, 396000, 92000, 74000, 38000][i];
+        const marg = Math.round(sales * [0.31, 0.36, 0.29, 0.38, 0.34, 0.41][i]);
+        return [[c.name, 'left', sans, '400', '#14161a'], [String([22, 9, 14, 5, 4, 3][i]), 'right', mono, '400', '#6f6b62'],
+          [this.nf(sales), 'right', mono, '500', '#14161a'], [this.nf(marg), 'right', mono, '500', '#1f7a5a'],
+          [Math.round(marg / sales * 100) + '%', 'right', mono, '400', '#1f7a5a'],
+          [c.balance ? this.nf(c.balance) : '—', 'right', mono, '600', c.balance ? '#a1741f' : '#a9a49a']];
+      }),
+      footer: [['Total', 'left', sans], ['57', 'right', mono], [this.nf(1360000), 'right', mono], [this.nf(444000), 'right', mono], ['32.6%', 'right', mono], [this.nf(362400), 'right', mono]],
+    };
+    R['item-sales'] = {
+      title: 'Item-wise sales', range: '01 Jul – 09 Aug 2026 · counter + workshop',
+      cols: 'minmax(84px,1fr) minmax(140px,2.3fr) minmax(68px,.85fr) minmax(92px,1.15fr) minmax(88px,1.1fr) minmax(72px,.9fr)',
+      headers: [['SKU', 'left'], ['Part', 'left'], ['Qty sold', 'right'], ['Revenue', 'right'], ['Margin', 'right'], ['Margin %', 'right']],
+      rows: this.ITEMS.slice(0, 10).map((i, k) => {
+        const qty = [64, 18, 210, 44, 31, 380, 9, 26, 12, 21][k];
+        const rev = qty * i.price, mg = qty * (i.price - i.cost);
+        return [[i.sku, 'left', mono, '400', '#6f6b62'], [i.name, 'left', sans, '400', '#14161a'], [String(qty), 'right', mono, '400', '#6f6b62'],
+          [this.nf(rev), 'right', mono, '500', '#14161a'], [this.nf(mg), 'right', mono, '500', '#1f7a5a'],
+          [Math.round(mg / rev * 100) + '%', 'right', mono, '400', '#1f7a5a']];
+      }),
+      footer: [['', 'left', sans], ['Top 10 items', 'left', sans], ['815', 'right', mono], [this.nf(1842000), 'right', mono], [this.nf(596000), 'right', mono], ['32.4%', 'right', mono]],
+    };
+    R['outstanding'] = {
+      title: 'Outstanding balances', range: 'Receivables and payables · ageing as at 09 Aug 2026',
+      cols: 'minmax(150px,2.1fr) minmax(80px,1fr) minmax(80px,1fr) minmax(80px,1fr) minmax(80px,1fr) minmax(92px,1.15fr)',
+      headers: [['Party', 'left'], ['Current', 'right'], ['1–30 d', 'right'], ['31–60 d', 'right'], ['60 d +', 'right'], ['Total', 'right']],
+      rows: [['Hassan Motors (Fleet)', 96700, 74000, 47700, 0], ['Noor Traders', 41200, 55500, 0, 0], ['Ahmed Raza', 34500, 0, 0, 0],
+        ['Imran Sheikh', 0, 0, 12800, 0], ['Al-Karam Auto Traders', 218600, 210000, 0, 0], ['Speedline Parts Co.', 312400, 180000, 120000, 0],
+        ['TRW Authorized Dealer', 92900, 60000, 0, 0], ['Denso Distribution (Pvt)', 96200, 0, 0, 0]]
+        .map(r => { const t = r[1] + r[2] + r[3] + r[4];
+          return [[r[0], 'left', sans, '400', '#14161a'], [this.nf(r[1]), 'right', mono, '400', '#6f6b62'], [this.nf(r[2]), 'right', mono, '400', '#6f6b62'],
+            [this.nf(r[3]), 'right', mono, '400', '#a1741f'], [this.nf(r[4]), 'right', mono, '400', '#b93a2f'], [this.nf(t), 'right', mono, '600', '#14161a']]; }),
+      footer: [['Total', 'left', sans], [this.nf(892500), 'right', mono], [this.nf(579500), 'right', mono], [this.nf(180500), 'right', mono], ['0', 'right', mono], [this.nf(1652500), 'right', mono]],
+    };
+    const fallback = key => ({
+      title: (this.REPORTS.find(r => r[0] === key) || [])[1] || 'Report',
+      range: '01 Jul – 09 Aug 2026 · main branch',
+      cols: 'minmax(72px,.9fr) minmax(160px,2.4fr) minmax(92px,1.15fr) minmax(92px,1.15fr) minmax(96px,1.2fr)',
+      headers: [['Date', 'left'], ['Reference', 'left'], ['Debit', 'right'], ['Credit', 'right'], ['Balance', 'right']],
+      rows: [['09 Aug', 'INV-8841 · Counter sale', 12450, 0, 184250], ['09 Aug', 'GRN-1173 · Denso Distribution', 0, 96200, 171800],
+        ['08 Aug', 'JC-2418 · Ahmed Raza', 41200, 0, 268000], ['08 Aug', 'EXP-0338 · Utilities', 0, 6400, 226800],
+        ['07 Aug', 'INV-8836 · Walk-in customer', 9800, 0, 233200], ['07 Aug', 'PAY-0441 · Al-Karam Auto Traders', 0, 150000, 223400],
+        ['06 Aug', 'INV-8830 · Hassan Motors', 96700, 0, 373400], ['06 Aug', 'ADJ-0042 · Stock count', 0, 1900, 276700]]
+        .map(r => [[r[0], 'left', mono, '400', '#6f6b62'], [r[1], 'left', sans, '400', '#14161a'],
+          [r[2] ? this.nf(r[2]) : '—', 'right', mono, '400', '#1f7a5a'], [r[3] ? this.nf(r[3]) : '—', 'right', mono, '400', '#b93a2f'],
+          [this.nf(r[4]), 'right', mono, '600', '#14161a']]),
+      footer: [['', 'left', sans], ['8 entries', 'left', sans], [this.nf(160150), 'right', mono], [this.nf(254500), 'right', mono], [this.nf(184250), 'right', mono]],
+    });
+    const rep = R[S.reportKey] || fallback(S.reportKey);
+    v.report = {
+      title: rep.title, range: rep.range, cols: rep.cols,
+      headers: rep.headers.map(h => ({ label: h[0], align: h[1] })),
+      rows: rep.rows.map(cells => ({ cells: cells.map(c => ({ text: c[0], align: c[1], font: c[2], weight: c[3], color: c[4] })) })),
+      footer: rep.footer.map(f => ({ text: f[0], align: f[1], font: f[2] })),
+    };
+
+    // ---------- returns ----------
+    const mkRet = rows => rows.map(r => { const [bg, c] = this.statusStyle(r[3]); return { doc: r[0], party: r[1], detail: r[2], status: r[3], statusBg: bg, statusColor: c, amount: this.nf(r[4]) }; });
+    v.returnPanels = [
+      { title: 'Customer returns', sub: 'Parts returned by customers — stock goes back in on approval',
+        rows: mkRet([['CRN-0214', 'Ahmed Raza', '1 × Cabin Filter · wrong fitment', 'Posted', 2750],
+          ['CRN-0213', 'Walk-in customer', '2 × Wiper Blade Pair · unused', 'Pending', 3900],
+          ['CRN-0212', 'Noor Traders', '1 × Oil Filter · damaged box', 'Posted', 950],
+          ['CRN-0211', 'Hassan Motors (Fleet)', '4 × Spark Plug Iridium · over-supplied', 'Credited', 5000]]),
+        note: 'Stock adjusts automatically when a return is posted', cta: 'New customer return', onClick: () => this.toast('Customer return form opened') },
+      { title: 'Supplier returns', sub: 'Faulty or excess stock sent back — debit note raised',
+        rows: mkRet([['DRN-0038', 'Al-Karam Auto Traders', '2 × Brake Disc Rotor · warped', 'Posted', 15600],
+          ['DRN-0037', 'Speedline Parts Co.', '6 × Alternator Belt · wrong size', 'Pending', 6600],
+          ['DRN-0036', 'TRW Authorized Dealer', '1 × Shock Absorber · leaking', 'Posted', 6200]]),
+        note: 'Debit note posts against the supplier ledger', cta: 'New supplier return', onClick: () => this.toast('Supplier return form opened') },
+    ];
+
+    // ---------- settings ----------
+    v.settingCards = [
+      { title: 'Users & role-based access', body: 'Each role sees only the modules it needs. Owner has full access including cost prices and margins.',
+        rows: [{ label: 'Owner / Manager', value: 'Full', color: '#1f7a5a' }, { label: 'Counter salesman', value: 'Sales + stock view', color: '#6f6b62' },
+          { label: 'Storekeeper', value: 'Stock + GRN', color: '#6f6b62' }, { label: 'Accountant', value: 'Finance + reports', color: '#6f6b62' }] },
+      { title: 'Backup & data security', body: 'Local encrypted database with scheduled cloud sync. Restore any snapshot from the last 30 days.',
+        rows: [{ label: 'Last local backup', value: '09 Aug 08:00', color: '#1f7a5a' }, { label: 'Last cloud sync', value: '09 Aug 09:05', color: '#1f7a5a' },
+          { label: 'Retention', value: '30 days', color: '#6f6b62' }] },
+      { title: 'Barcode & hardware', body: 'Any USB or Bluetooth scanner works as keyboard input. Label printing supported for own-generated codes.',
+        rows: [{ label: 'Scanner', value: 'Connected', color: '#1f7a5a' }, { label: 'Receipt printer', value: 'POS-80C', color: '#6f6b62' },
+          { label: 'Label format', value: '50 × 25 mm', color: '#6f6b62' }] },
+      { title: 'Branches', body: 'Single branch today. Location-wise stock and inter-branch transfers switch on when you add a second branch.',
+        rows: [{ label: 'Active branches', value: '1', color: '#6f6b62' }, { label: 'Location-wise stock', value: 'Ready', color: '#a1741f' },
+          { label: 'Inter-branch transfer', value: 'Ready', color: '#a1741f' }] },
+      { title: 'Tax & currency', body: 'Placeholder until you confirm the tax regime. Invoice templates already reserve space for a tax number.',
+        rows: [{ label: 'Currency', value: cur, color: '#6f6b62' }, { label: 'Tax rate', value: 'Not set', color: '#a1741f' },
+          { label: 'Tax number on invoice', value: 'Reserved', color: '#a1741f' }] },
+      { title: 'Export', body: 'Every list and report exports to Excel or PDF from its own toolbar, with the current filters applied.',
+        rows: [{ label: 'Excel', value: '.xlsx', color: '#6f6b62' }, { label: 'PDF', value: 'A4 / thermal', color: '#6f6b62' },
+          { label: 'Scheduled email', value: 'Off', color: '#6f6b62' }] },
+    ];
+
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>
